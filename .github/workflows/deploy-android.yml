@@ -8,7 +8,7 @@ on:
         type: choice
         required: true
         default: validar
-        options: [validar, interno]
+        options: [validar, verificar-edicao, interno]
 
 permissions:
   contents: read
@@ -63,7 +63,7 @@ jobs:
     needs: build
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' &&
-      ((inputs.operation == 'validar' && needs.build.result == 'skipped') ||
+      ((inputs.operation != 'interno' && needs.build.result == 'skipped') ||
        (inputs.operation == 'interno' && needs.build.result == 'success'))
     runs-on: ubuntu-latest
     permissions:
@@ -110,6 +110,20 @@ jobs:
             exit 1
           fi
           jq -e 'type == "object" and (has("error") | not)' "$RUNNER_TEMP/play-check.json" >/dev/null
+      - name: Verificar acesso a edições sem publicar
+        if: inputs.operation == 'verificar-edicao'
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          url=https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.c1c3ru.vaidarjogo/edits
+          auth="Authorization: Bearer $PLAY_TOKEN"
+          response=$(curl --fail-with-body -sS -H "$auth" -H 'Content-Type: application/json' -d '{}' "$url") || {
+            jq -r '.error.message' <<< "$response" >&2
+            exit 1
+          }
+          edit=$(jq -er '.id | select(length > 0)' <<< "$response")
+          curl -fsS -H "$auth" -X DELETE "$url/$edit"
       - name: Enviar para teste interno
         if: inputs.operation == 'interno'
         env:

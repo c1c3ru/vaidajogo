@@ -27,6 +27,8 @@ gh workflow run deploy-android.yml --repo c1c3ru/vaidajogo --ref main -f operati
 
 O job de build deve ser ignorado e o job `play` deve confirmar a emissão do token. Em seguida, o job consulta a [API de configurações de dispositivos](https://developers.google.com/android-publisher/api-ref/rest/v3/applications.deviceTierConfigs/list) do pacote. HTTP 200 indica uma resposta JSON e HTTP 204 indica que a consulta foi aceita sem conteúdo. A operação não cria edições nem versões e não testa assinatura ou permissão para publicar. Em caso de HTTP 404, confira o pacote e o cadastro do app na Play.
 
+A opção manual `verificar-edicao` abre e descarta uma edição vazia para testar o acesso de escrita. Use somente sem outra edição em andamento pela mesma conta de serviço, pois a Play invalida a edição anterior. Nenhum AAB é enviado nessa operação.
+
 ## Antes do primeiro envio
 
 1. Em [Play Console](https://play.google.com/console/) → Usuários e permissões, convide `play-publisher@vaidajogo.iam.gserviceaccount.com`. Limite o acesso a `com.c1c3ru.vaidarjogo` e conceda a permissão de lançar em faixas de teste. Mantenha a produção desabilitada.
