@@ -29,3 +29,7 @@ dist-ssr
 # Agents
 .agent
 .agents
+
+# Credenciais locais do Google Cloud
+/vaidajogo-????????????.json
+gha-creds-*.json
