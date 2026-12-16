@@ -196,8 +196,9 @@ política de privacidade pública e o pipeline de AAB validado pela tag `v1.0.3`
   `.png`. Usuário optou por reencodar o mesmo desenho como PNG real (sem
   redesenhar) em vez de esperar arte original maior; `app_icon.png` convertido
   para PNG verdadeiro 640×640 RGBA. Resolução segue abaixo do 1024×1024 ideal —
-  acima do mínimo de 512×512 da Play, mas `dart run flutter_launcher_icons`
-  ainda não foi executado (pendente, requer ambiente Flutter).**
+  acima do mínimo de 512×512 da Play. Os ícones Android e iOS foram
+  regenerados com flutter_launcher_icons 0.14.4 em ambiente isolado.
+  A arte da loja está em `docs/play-store/assets/icon-512.png`.**
 - **P5 — Grafia oficial na loja.** "Vai Dar Jogo" (app) ou "Vai da Jogo" (web)?
   **Status: resolvido — o código já mesclado (`pubspec.yaml`, `privacidade.html`,
   manifest do app) usa "Vai Dar Jogo" de forma consistente. Adotado como grafia
