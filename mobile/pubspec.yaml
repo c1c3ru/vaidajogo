@@ -1,5 +1,6 @@
+# e rodar `dart run flutter_launcher_icons` antes da tag.
 name: mobile
-description: "A new Flutter project."
+description: "Vai Dar Jogo — gerenciamento de jogadores, times e campeonatos amadores."
 publish_to: 'none'
 
 version: 1.0.3+5
