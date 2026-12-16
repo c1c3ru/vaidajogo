@@ -5,7 +5,12 @@ test -s app-release.aab
 host=https://androidpublisher.googleapis.com
 path=/androidpublisher/v3/applications/com.c1c3ru.vaidarjogo/edits
 api() {
-  curl -fsS --max-time 600 -H "Authorization: Bearer $PLAY_TOKEN" "$@"
+  local body
+  if ! body=$(curl --fail-with-body -sS --max-time 600 -H "Authorization: Bearer $PLAY_TOKEN" "$@"); then
+    jq -r '.error.message // "Erro na API Google Play"' <<< "$body" >&2
+    return 1
+  fi
+  printf '%s' "$body"
 }
 json() {
   api -H 'Content-Type: application/json' "$@"
