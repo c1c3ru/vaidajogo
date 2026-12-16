@@ -1,87 +1,98 @@
-name: Deploy Android to Google Play
+name: Google Play - Android
 
 on:
-  push:
-    tags:
-      - 'v*'   # Ex: v1.0.1, v2.0.0 — dispara somente em releases
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: A validação apenas autentica. O envio libera a versão para testadores internos.
+        type: choice
+        required: true
+        default: validar
+        options: [validar, interno]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-play-android
+  cancel-in-progress: false
 
 jobs:
-  # ─────────────────────────────────────────
-  # 1. Build & Sign the Android App Bundle
-  # ─────────────────────────────────────────
-  build-android:
-    name: Build App Bundle (AAB)
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'interno'
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: mobile
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          distribution: 'temurin'
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
           java-version: '17'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.32.8'
-          channel: 'stable'
-          cache: true
-
-      - name: Restore keystore from secret
-        # Decodifica o keystore (base64) que está no GitHub Secret
+          channel: stable
+      - run: flutter pub get
+      - name: Gerar AAB assinado
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode \
-            > mobile/android/upload-keystore.jks
-
-      - name: Create key.properties
-        # Cria o arquivo key.properties dinamicamente usando os secrets
-        run: |
-          cat > mobile/android/key.properties <<EOF
-          storePassword=${{ secrets.ANDROID_STORE_PASSWORD }}
-          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
-          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
-          storeFile=../upload-keystore.jks
-          EOF
-
-      - name: Get Flutter dependencies
-        working-directory: mobile
-        run: flutter pub get
-
-      - name: Build release App Bundle
-        working-directory: mobile
-        run: flutter build appbundle --release
-
-      - name: Upload AAB artifact
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          : "${KEYSTORE:?}" "${STORE_PASSWORD:?}" "${KEY_PASSWORD:?}" "${KEY_ALIAS:?}"
+          umask 077
+          printf '%s' "$KEYSTORE" | base64 --decode > android/upload-keystore.jks
+          printf 'storeFile=../upload-keystore.jks\nstorePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' \
+            "$STORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
+          unset KEYSTORE STORE_PASSWORD KEY_PASSWORD KEY_ALIAS
+          flutter build appbundle --release --no-pub
+      - uses: actions/upload-artifact@v4
         with:
           name: app-release-aab
           path: mobile/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
           retention-days: 7
 
-  # ─────────────────────────────────────────
-  # 2. Upload to Google Play (Internal Track)
-  # ─────────────────────────────────────────
-  deploy-to-play-store:
-    name: Upload to Google Play Store
+  play:
+    needs: build
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      ((inputs.operation == 'validar' && needs.build.result == 'skipped') ||
+       (inputs.operation == 'interno' && needs.build.result == 'success'))
     runs-on: ubuntu-latest
-    needs: [build-android]
-
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - name: Download AAB artifact
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.operation == 'interno'
         with:
           name: app-release-aab
-
-      - name: Upload to Google Play (Internal Testing)
-        uses: r0adkll/upload-google-play@v1
+      - name: Autenticar por OIDC
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.c1c3ru.vaidarjogo
-          releaseFiles: app-release.aab
-          track: internal          # Mude para "production" quando quiser lançar publicamente
-          status: completed
-          inAppUpdatePriority: 2
-          whatsNewDirectory: distribution/whatsnew  # Opcional: pasta com notas da versão
+          workload_identity_provider: projects/342448731028/locations/global/workloadIdentityPools/github-actions/providers/github-oidc
+          service_account: play-publisher@vaidajogo.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Confirmar emissão do token temporário
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: test -n "$PLAY_TOKEN"
+      - name: Enviar para teste interno
+        if: inputs.operation == 'interno'
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: bash .github/scripts/play-internal.sh

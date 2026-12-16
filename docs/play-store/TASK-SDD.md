@@ -1,3 +1,5 @@
+> O procedimento atual de autenticação e envio está no [guia de Google Play com OIDC](GOOGLE-PLAY-OIDC.md). As referências abaixo a tags e chaves JSON são históricas.
+
 # TASK-SDD — Vai Dar Jogo: publicação 1.0.3 na Google Play
 
 **Repo:** `c1c3ru/vaidajogo` (público) · **Branch da task:** `play-store/vaidajogo`
