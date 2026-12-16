@@ -167,26 +167,47 @@ política de privacidade pública e o pipeline de AAB validado pela tag `v1.0.3`
   `ANDROID_KEY_ALIAS`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`) já estão cadastrados em
   `Settings → Secrets → Actions` do repo? E a service account já tem acesso à conta
   Play e à API (Play Console → Configuração → Acesso à API)?
-  **Status: confirmado pelo usuário em 16/12 (sim) — registrado como confirmação
-  dele, não verificado por mim via API.**
+  **Status: DIVERGÊNCIA — verificado via API em 16/12 (`gh secret list`,
+  `gh variable list`, `gh api .../environments`): nenhum secret e nenhum
+  environment cadastrados no repo no momento desta checagem, apesar da
+  confirmação anterior do usuário. Bloqueia R7/L4 — precisa ser corrigido
+  (cadastrar os 5 secrets) antes de criar a tag `v1.0.3`.**
 - **P2 — App no Play Console.** O app `com.c1c3ru.vaidarjogo` já foi criado no Play
   Console? A conta é pessoal ou organizacional?
-  **Status: confirmado pelo usuário em 16/12 (sim, criado) — registrado como
-  confirmação dele, não verificado por mim. Tipo da conta (pessoal/organizacional)
-  ainda pendente.**
+  **Status: respondido pelo usuário em 16/12 — app já criado; conta **pessoal**.
+  Implica teste fechado obrigatório com ≥ 12 testadores por 14 dias antes da
+  produção (§3.6, R6).**
 - **P3 — URL pública do site e e-mail de contato.** Qual é a URL pública do site
   (Netlify) para hospedar a política de privacidade? E qual e-mail de contato vai
   na política (§8 de `public/privacidade.html`) e na ficha?
-  **Status: pendente.**
+  **Status: resolvido — e-mail respondido pelo usuário em 16/12
+  (`cicerosilva.ifce@gmail.com`) e já preenchido na §8 de `privacidade.html`.
+  URL pública confirmada pelo usuário em 16/12: `https://vaidarjogo.netlify.app`
+  (deploy automático a partir da `main` — site conectado ao `siteId
+  de74f409-0eee-4a48-981e-f0b5d41c7e51`). Verificado por `curl`: a política já
+  responde 200 em `https://vaidarjogo.netlify.app/privacidade.html` — hoje
+  ainda com o placeholder de e-mail antigo, porque reflete a `main` sem este
+  PR; passa a mostrar o e-mail real assim que este PR for mesclado. URL a
+  informar no Play Console: `https://vaidarjogo.netlify.app/privacidade.html`.**
 - **P4 — Ícone.** A arte original do ícone existe em PNG 1024×1024 (o arquivo no
   repo é JPEG com nome `.png`)? Rodar `dart run flutter_launcher_icons` e criar o
   ícone da loja 512×512 PNG a partir da mesma arte.
-  **Status: pendente.**
+  **Status: confirmado via `file(1)` em 16/12 — era JPEG 640×640 com nome
+  `.png`. Usuário optou por reencodar o mesmo desenho como PNG real (sem
+  redesenhar) em vez de esperar arte original maior; `app_icon.png` convertido
+  para PNG verdadeiro 640×640 RGBA. Resolução segue abaixo do 1024×1024 ideal —
+  acima do mínimo de 512×512 da Play, mas `dart run flutter_launcher_icons`
+  ainda não foi executado (pendente, requer ambiente Flutter).**
 - **P5 — Grafia oficial na loja.** "Vai Dar Jogo" (app) ou "Vai da Jogo" (web)?
-  **Status: pendente.**
+  **Status: resolvido — o código já mesclado (`pubspec.yaml`, `privacidade.html`,
+  manifest do app) usa "Vai Dar Jogo" de forma consistente. Adotado como grafia
+  oficial da ficha.**
 - **P6 — Tag/AAB anterior.** Alguma tag `v*` já foi enviada antes / algum AAB
   `1.0.3+5` já subiu para a Play?
-  **Status: pendente.**
+  **Status: resolvido via API em 16/12 (`git tag`, `gh release list`,
+  `gh run list`) — só existe a tag `v1.0.2` (02/07/2026, anterior e sem relação
+  com esta release). O workflow "Deploy Android to Google Play" nunca executou
+  nenhuma vez. Nenhum AAB `1.0.3+5` foi enviado à Play.**
 - **P7 — `distribution/whatsnew/whatsnew-pt-BR`.** Já existe na `main` com o texto
   "Correção de bugs e melhorias de desempenho". O texto proposto localmente é
   outro. **Sem confirmação explícita do usuário, NÃO sobrescrever — fora deste
