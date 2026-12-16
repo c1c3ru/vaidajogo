@@ -180,11 +180,15 @@ política de privacidade pública e o pipeline de AAB validado pela tag `v1.0.3`
 - **P3 — URL pública do site e e-mail de contato.** Qual é a URL pública do site
   (Netlify) para hospedar a política de privacidade? E qual e-mail de contato vai
   na política (§8 de `public/privacidade.html`) e na ficha?
-  **Status: e-mail respondido pelo usuário em 16/12
+  **Status: resolvido — e-mail respondido pelo usuário em 16/12
   (`cicerosilva.ifce@gmail.com`) e já preenchido na §8 de `privacidade.html`.
-  URL pública ainda pendente — há um site Netlify vinculado localmente
-  (`siteId de74f409-0eee-4a48-981e-f0b5d41c7e51`, achado em `.netlify/state.json`,
-  não versionado), mas a URL/domínio público não foi confirmado.**
+  URL pública confirmada pelo usuário em 16/12: `https://vaidarjogo.netlify.app`
+  (deploy automático a partir da `main` — site conectado ao `siteId
+  de74f409-0eee-4a48-981e-f0b5d41c7e51`). Verificado por `curl`: a política já
+  responde 200 em `https://vaidarjogo.netlify.app/privacidade.html` — hoje
+  ainda com o placeholder de e-mail antigo, porque reflete a `main` sem este
+  PR; passa a mostrar o e-mail real assim que este PR for mesclado. URL a
+  informar no Play Console: `https://vaidarjogo.netlify.app/privacidade.html`.**
 - **P4 — Ícone.** A arte original do ícone existe em PNG 1024×1024 (o arquivo no
   repo é JPEG com nome `.png`)? Rodar `dart run flutter_launcher_icons` e criar o
   ícone da loja 512×512 PNG a partir da mesma arte.
