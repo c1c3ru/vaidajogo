@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/logo_widget.dart';
 import '../../../shared/widgets/onboarding_widget.dart';
+import '../../../shared/pages/privacy_terms_page.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -14,6 +16,7 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage>
     with SingleTickerProviderStateMixin {
+  late final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
 
   // Módulos essenciais: o fluxo principal que o usuário faz em toda pelada
   final List<Map<String, dynamic>> coreMenuItems = [
@@ -135,9 +138,7 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
 
                 // Onboarding — banner dismissível de primeiro acesso
-                const SliverToBoxAdapter(
-                  child: OnboardingWidget(),
-                ),
+                const SliverToBoxAdapter(child: OnboardingWidget()),
 
                 // Seção: Módulos Essenciais
                 SliverToBoxAdapter(
@@ -181,23 +182,20 @@ class _DashboardPageState extends State<DashboardPage>
                           mainAxisSpacing: 16,
                           childAspectRatio: 0.82,
                         ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final item = coreMenuItems[index];
-                        final animation = Tween<double>(begin: 0, end: 1).animate(
-                          CurvedAnimation(
-                            parent: _staggerController,
-                            curve: Interval(
-                              index * 0.12,
-                              1.0,
-                              curve: Curves.easeOutCubic,
-                            ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final item = coreMenuItems[index];
+                      final animation = Tween<double>(begin: 0, end: 1).animate(
+                        CurvedAnimation(
+                          parent: _staggerController,
+                          curve: Interval(
+                            index * 0.12,
+                            1.0,
+                            curve: Curves.easeOutCubic,
                           ),
-                        );
-                        return _buildCyberCard(item, animation, isCore: true);
-                      },
-                      childCount: coreMenuItems.length,
-                    ),
+                        ),
+                      );
+                      return _buildCyberCard(item, animation, isCore: true);
+                    }, childCount: coreMenuItems.length),
                   ),
                 ),
 
@@ -243,23 +241,20 @@ class _DashboardPageState extends State<DashboardPage>
                           mainAxisSpacing: 12,
                           childAspectRatio: 0.75,
                         ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final item = advancedMenuItems[index];
-                        final animation = Tween<double>(begin: 0, end: 1).animate(
-                          CurvedAnimation(
-                            parent: _staggerController,
-                            curve: Interval(
-                              0.3 + index * 0.1,
-                              1.0,
-                              curve: Curves.easeOutCubic,
-                            ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final item = advancedMenuItems[index];
+                      final animation = Tween<double>(begin: 0, end: 1).animate(
+                        CurvedAnimation(
+                          parent: _staggerController,
+                          curve: Interval(
+                            0.3 + index * 0.1,
+                            1.0,
+                            curve: Curves.easeOutCubic,
                           ),
-                        );
-                        return _buildCyberCard(item, animation, isCore: false);
-                      },
-                      childCount: advancedMenuItems.length,
-                    ),
+                        ),
+                      );
+                      return _buildCyberCard(item, animation, isCore: false);
+                    }, childCount: advancedMenuItems.length),
                   ),
                 ),
 
@@ -268,6 +263,51 @@ class _DashboardPageState extends State<DashboardPage>
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 32, 20, 40),
                     child: _buildPixCard(context),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: FutureBuilder<PackageInfo>(
+                    future: _packageInfo,
+                    builder: (context, snapshot) {
+                      final info = snapshot.data;
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        child: Column(
+                          children: [
+                            Text(
+                              'Desenvolvedor: c1c3ru${info == null ? '' : ' · Versão ${info.version} (build ${info.buildNumber})'}',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              children: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const PrivacyTermsPage(
+                                        showTerms: false,
+                                      ),
+                                    ),
+                                  ),
+                                  child: const Text('Privacidade'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const PrivacyTermsPage(
+                                        showTerms: true,
+                                      ),
+                                    ),
+                                  ),
+                                  child: const Text('Termos de Uso'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -379,13 +419,18 @@ class _DashboardPageState extends State<DashboardPage>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.fingerprint,
-                              size: isCore ? 13 : 11, color: color),
+                          Icon(
+                            Icons.fingerprint,
+                            size: isCore ? 13 : 11,
+                            color: color,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             'ACESSAR',
                             style: TextStyle(
-                              color: color.withValues(alpha: isCore ? 1.0 : 0.7),
+                              color: color.withValues(
+                                alpha: isCore ? 1.0 : 0.7,
+                              ),
                               fontSize: isCore ? 9 : 8,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 1,
@@ -406,7 +451,8 @@ class _DashboardPageState extends State<DashboardPage>
 
   void _copiarPix(BuildContext context) {
     Clipboard.setData(
-        const ClipboardData(text: 'ed6bc858-5f8b-466d-b212-d0f59b583238'));
+      const ClipboardData(text: 'ed6bc858-5f8b-466d-b212-d0f59b583238'),
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Row(
@@ -432,7 +478,9 @@ class _DashboardPageState extends State<DashboardPage>
           color: AppColors.cardBackground.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-              color: Colors.green.withValues(alpha: 0.2), width: 1),
+            color: Colors.green.withValues(alpha: 0.2),
+            width: 1,
+          ),
         ),
         child: Material(
           color: Colors.transparent,
@@ -449,8 +497,9 @@ class _DashboardPageState extends State<DashboardPage>
                     decoration: BoxDecoration(
                       color: Colors.green.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
-                      border:
-                          Border.all(color: Colors.green.withValues(alpha: 0.2)),
+                      border: Border.all(
+                        color: Colors.green.withValues(alpha: 0.2),
+                      ),
                     ),
                     child: const Text('💚', style: TextStyle(fontSize: 18)),
                   ),
