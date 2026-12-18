@@ -31,8 +31,6 @@ Você pode apagar os dados a qualquer momento nas configurações do Android ou 
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text(title, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 16),
           Text(showTerms ? _terms : _privacy),
         ],
       ),

@@ -11,7 +11,7 @@ void main() {
     );
 
     expect(find.text('Aviso de Privacidade'), findsOneWidget);
-    expect(find.textContaining('somente no aparelho'), findsOneWidget);
+    expect(find.textContaining('guarda no aparelho'), findsOneWidget);
     expect(find.textContaining('art. 46'), findsOneWidget);
     expect(find.textContaining('Desenvolvedor: c1c3ru'), findsOneWidget);
   });
