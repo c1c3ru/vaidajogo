@@ -49,6 +49,8 @@ Em 18/12/2026 a Play recusou a release v1.0.4+100001: o AAB estava assinado com 
 1. **Recuperar o keystore original** (o de SHA-1 `89:C7…`). Atualize `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD` e `ANDROID_KEY_ALIAS` com ele e gere uma nova release (as releases já publicadas no GitHub foram assinadas com a chave errada). O arquivo `upload-certificate.sha1` não muda.
 2. **Redefinir a chave de upload no Play Console** (exige assinatura de apps pelo Google Play ativa). Em Integridade do app → Assinatura de apps, peça a redefinição e envie o certificado público do keystore que está nos segredos, exportado com `keytool -export -rfc -keystore upload-keystore.jks -alias <alias> -file upload_certificate.pem`. Depois que a Play confirmar a nova chave, troque o valor de `upload-certificate.sha1` pelo SHA-1 `20:78…` em um PR e rode `interno` de novo.
 
+Em 19/12/2026 foi pedida a redefinição (caminho 2) com o certificado `20:78…`. A Play informou que a nova chave vale a partir de 21/12/2026 às 20:41 UTC, e `upload-certificate.sha1` já traz esse valor.
+
 Nunca coloque o keystore nem senhas no Git. O certificado público e o SHA-1 podem ficar no repositório.
 
 ## Diagnóstico e suspensão
