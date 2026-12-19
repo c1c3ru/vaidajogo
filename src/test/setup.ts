@@ -7,6 +7,15 @@ import i18n from '@/i18n/config';
 // independentemente do que o ambiente de teste reporte como idioma do navegador.
 i18n.changeLanguage('pt-BR');
 
+// happy-dom >=21 rejects Animation.finished with AbortError on cancel(), which
+// framer-motion triggers on unmount without awaiting; swallow only that case.
+process.on('unhandledRejection', (reason) => {
+    if (reason instanceof Error && reason.name === 'AbortError') {
+        return;
+    }
+    throw reason;
+});
+
 // Cleanup após cada teste
 afterEach(() => {
     cleanup();
@@ -20,7 +29,11 @@ const localStorageMock = {
     clear: vi.fn(),
 };
 
-global.localStorage = localStorageMock as unknown as Storage;
+Object.defineProperty(global, 'localStorage', {
+    writable: true,
+    configurable: true,
+    value: localStorageMock as unknown as Storage,
+});
 
 // Mock do matchMedia
 Object.defineProperty(window, 'matchMedia', {
