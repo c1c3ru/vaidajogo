@@ -32,13 +32,24 @@ A opção manual `verificar-edicao` abre e descarta uma edição vazia para test
 ## Antes do primeiro envio
 
 1. Em [Play Console](https://play.google.com/console/) → Usuários e permissões, convide `play-publisher@vaidajogo.iam.gserviceaccount.com`. Limite o acesso a `com.c1c3ru.vaidarjogo` e conceda a permissão de lançar em faixas de teste. Mantenha a produção desabilitada.
-2. Confirme o cadastro do aplicativo e a configuração inicial da assinatura no Console. Confira se a chave de upload corresponde à registrada para o app.
+2. Confirme o cadastro do aplicativo e a configuração inicial da assinatura no Console. Confira se a chave de upload corresponde à registrada para o app e ao SHA-1 em [`upload-certificate.sha1`](upload-certificate.sha1) (veja [Chave de upload](#chave-de-upload)).
 3. Em Settings → Secrets and variables → Actions, confira `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD` e `ANDROID_KEY_ALIAS`. Eles assinam o AAB. A autenticação com Google Cloud dispensa chaves JSON. Mantenha chaves e senhas fora do Git.
 4. Confira a [release do commit atual](RELEASE.md) e as notas em `distribution/whatsnew`. A opção `ficha` consulta a loja sem publicar.
 
 ## Envio intencional
 
 Somente com autorização de lançamento, selecione `interno` na execução manual da main. A execução verifica o AAB da release. O [script](../../.github/scripts/play-internal.sh) envia o pacote e confirma uma edição na faixa `internal` com status `completed`. Isso pode disponibilizar a versão aos testadores. Confira o resultado no Console antes de repetir um envio interrompido.
+
+## Chave de upload
+
+A Play só aceita AABs assinados com a chave de upload registrada para o app. O SHA-1 esperado fica em [`upload-certificate.sha1`](upload-certificate.sha1). Na opção `interno`, o [script de conferência](../../.github/scripts/check-upload-key.sh) compara o certificado do AAB com esse valor antes de abrir qualquer edição. Se não conferir, o job para com o erro "Chave de upload divergente" e nada é enviado.
+
+Em 18/12/2026 a Play recusou a release v1.0.4+100001: o AAB estava assinado com SHA-1 `20:78:14:20:1C:85:5A:27:94:52:BD:AC:5F:9C:75:04:B8:F1:81:56`, e a Play espera `89:C7:28:36:8B:01:5D:28:35:F4:57:D3:99:88:CF:56:DE:7C:53:5E`. Há dois caminhos:
+
+1. **Recuperar o keystore original** (o de SHA-1 `89:C7…`). Atualize `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD` e `ANDROID_KEY_ALIAS` com ele e gere uma nova release (as releases já publicadas no GitHub foram assinadas com a chave errada). O arquivo `upload-certificate.sha1` não muda.
+2. **Redefinir a chave de upload no Play Console** (exige assinatura de apps pelo Google Play ativa). Em Integridade do app → Assinatura de apps, peça a redefinição e envie o certificado público do keystore que está nos segredos, exportado com `keytool -export -rfc -keystore upload-keystore.jks -alias <alias> -file upload_certificate.pem`. Depois que a Play confirmar a nova chave, troque o valor de `upload-certificate.sha1` pelo SHA-1 `20:78…` em um PR e rode `interno` de novo.
+
+Nunca coloque o keystore nem senhas no Git. O certificado público e o SHA-1 podem ficar no repositório.
 
 ## Diagnóstico e suspensão
 

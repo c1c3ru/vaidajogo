@@ -51,6 +51,9 @@ jobs:
           openssl x509 -in "$RUNNER_TEMP/signed.pem" -outform DER -out "$RUNNER_TEMP/signed.der"
           cmp "$RUNNER_TEMP/signed.der" "$RUNNER_TEMP/expected.der"
           if openssl x509 -in "$RUNNER_TEMP/signed.pem" -noout -subject | grep -qi 'Android Debug'; then exit 1; fi
+      - name: Conferir chave de upload registrada na Play
+        if: inputs.operation == 'interno'
+        run: bash .github/scripts/check-upload-key.sh app-release.aab
       - name: Autenticar por OIDC
         id: auth
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
