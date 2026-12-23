@@ -33,3 +33,4 @@ dist-ssr
 # Credenciais locais do Google Cloud
 /vaidajogo-????????????.json
 gha-creds-*.json
+.agent/logs/
